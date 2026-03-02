@@ -1,0 +1,111 @@
+# Drone Navigation System - Default Configuration
+
+# --- Mission ---
+mission:
+  default_altitude: 30.0          # meters AGL
+  max_altitude: 120.0             # meters AGL (hard limit)
+  min_terrain_clearance: 5.0      # meters
+  takeoff_altitude: 10.0          # meters
+
+# --- Sensor Parameters ---
+sensors:
+  imu:
+    rate_hz: 200
+    accel_noise_std: 0.01         # m/s^2
+    gyro_noise_std: 0.001         # rad/s
+    accel_bias_std: 0.001
+    gyro_bias_std: 0.0001
+
+  camera:
+    width: 1280
+    height: 720
+    fps: 60
+    fx: 640.0                     # focal length x (pixels)
+    fy: 640.0                     # focal length y (pixels)
+    cx: 640.0                     # principal point x
+    cy: 360.0                     # principal point y
+    distortion: [0.0, 0.0, 0.0, 0.0, 0.0]   # k1 k2 p1 p2 k3
+
+  laser:
+    rate_hz: 50
+    accuracy_m: 0.15
+    min_range_m: 0.3
+    max_range_m: 100.0
+
+  barometer:
+    rate_hz: 50
+    noise_std: 0.5                # meters
+
+  magnetometer:
+    rate_hz: 100
+    noise_std: 0.01               # normalized
+
+  gps:
+    enabled: false
+    rate_hz: 10
+    position_noise_std: 2.0       # meters
+    velocity_noise_std: 0.1       # m/s
+
+# --- EKF Parameters ---
+ekf:
+  initial_covariance:
+    position: 10.0
+    velocity: 1.0
+    orientation: 0.1
+    gyro_bias: 0.01
+    accel_bias: 0.1
+  process_noise:
+    position: 0.01
+    velocity: 0.1
+    orientation: 0.01
+    gyro_bias: 0.0001
+    accel_bias: 0.001
+  measurement_noise:
+    camera_pose: 0.5              # meters
+    laser_altitude: 0.15          # meters
+    gps_position: 2.0             # meters
+    barometer: 0.5                # meters
+
+# --- Map Matching ---
+map_matching:
+  feature_detector: "ORB"        # ORB or SIFT
+  max_features: 2000
+  match_ratio_threshold: 0.75
+  min_matches_for_pose: 20
+  reprojection_error_threshold: 5.0   # pixels
+  map_file: "maps/terrain_map.npz"
+
+# --- Confidence & Altitude Boost ---
+confidence:
+  threshold: 0.4                  # below this → trigger altitude boost
+  min_features_matched: 15
+  max_reprojection_error: 8.0
+  max_ekf_covariance_trace: 50.0
+
+altitude_boost:
+  step_m: 5.0                     # altitude increment per boost step
+  max_boost_m: 40.0               # max total altitude boost above mission altitude
+  retry_interval_s: 2.0           # seconds between localization retries at new altitude
+  descent_step_m: 2.0             # step down once re-localized
+
+# --- Path Planning ---
+path_planning:
+  algorithm: "astar"              # astar or rrt_star
+  grid_resolution_m: 1.0
+  obstacle_inflation_m: 2.0
+  max_planning_iterations: 5000
+  waypoint_acceptance_radius_m: 2.0
+
+# --- Flight Interface ---
+flight:
+  connection: "udp://:14540"      # MAVSDK connection string
+  timeout_s: 30
+  command_rate_hz: 10
+  max_velocity_ms: 10.0
+  max_yaw_rate_dps: 30.0
+
+# --- Logging ---
+logging:
+  level: "INFO"                   # DEBUG, INFO, WARNING, ERROR
+  log_file: "logs/nav.log"
+  log_pose_hz: 10
